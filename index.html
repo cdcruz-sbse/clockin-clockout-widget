@@ -9,16 +9,18 @@
   *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
   :root {
-    --bg: #0e0f11;
-    --card: #161719;
-    --card-border: #232529;
-    --text-primary: #f0f0f2;
-    --text-secondary: #7a7d85;
-    --accent-in: #34d399;
-    --accent-in-dim: rgba(52, 211, 153, .12);
-    --accent-out: #f87171;
-    --accent-out-dim: rgba(248, 113, 113, .12);
-    --radius: 20px;
+    --bg: #101012;
+    --card: rgba(255, 255, 255, .04);
+    --card-border: rgba(255, 255, 255, .08);
+    --card-border-hover: rgba(255, 255, 255, .12);
+    --text-primary: #E8E8E8;
+    --text-secondary: rgba(255, 255, 255, .35);
+    --accent: #EB204E;
+    --accent-dim: rgba(235, 32, 78, .12);
+    --accent-glow: rgba(235, 32, 78, .20);
+    --neutral: rgba(255, 255, 255, .30);
+    --neutral-dim: rgba(255, 255, 255, .06);
+    --radius: 22px;
     --transition: .35s cubic-bezier(.4, 0, .2, 1);
   }
 
@@ -33,190 +35,198 @@
     overflow: hidden;
   }
 
-  /* ambient glow behind card */
+  /* subtle noise texture */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ambient accent glow */
   body::before {
     content: '';
     position: fixed;
-    width: 420px; height: 420px;
+    width: 500px; height: 500px;
     border-radius: 50%;
     top: 50%; left: 50%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(52,211,153,.06) 0%, transparent 70%);
+    transform: translate(-50%, -55%);
+    background: radial-gradient(circle, rgba(235,32,78,.06) 0%, transparent 65%);
     pointer-events: none;
-    transition: background var(--transition);
+    transition: background .6s ease;
     z-index: 0;
   }
   body.clocked-in::before {
-    background: radial-gradient(circle, rgba(52,211,153,.10) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(235,32,78,.12) 0%, transparent 60%);
   }
   body.clocked-out::before {
-    background: radial-gradient(circle, rgba(248,113,113,.08) 0%, transparent 70%);
+    background: radial-gradient(circle, rgba(255,255,255,.02) 0%, transparent 65%);
   }
 
   /* ---- CARD ---- */
   .card {
     position: relative;
     width: 100%;
-    max-width: 380px;
+    max-width: 360px;
     background: var(--card);
     border: 1px solid var(--card-border);
     border-radius: var(--radius);
-    padding: 1.25rem 1.5rem 1.25rem;
+    padding: 1.5rem 1.5rem 1.35rem;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: .9rem;
+    gap: 1rem;
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
     animation: fadeUp .6s ease both;
     z-index: 1;
+    transition: border-color var(--transition);
   }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(18px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
+  .card:hover { border-color: var(--card-border-hover); }
 
-  /* ---- HEADER ---- */
-  .header { text-align: center; }
-  .header h1 {
-    font-size: .8rem;
-    font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: .14em;
-    color: var(--text-secondary);
-    margin-bottom: .15rem;
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px) scale(.98); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   /* ---- CLOCK ---- */
+  .clock-wrap { text-align: center; }
   .clock {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 2.25rem;
+    font-size: 2.4rem;
     font-weight: 500;
-    letter-spacing: -.02em;
+    letter-spacing: -.03em;
     line-height: 1;
     color: var(--text-primary);
   }
   .clock .seconds {
-    font-size: .9rem;
+    font-size: .85rem;
     color: var(--text-secondary);
     vertical-align: super;
     margin-left: 2px;
+    font-weight: 400;
   }
   .date-line {
-    font-size: .78rem;
+    font-size: .72rem;
     color: var(--text-secondary);
-    margin-top: .25rem;
+    margin-top: .35rem;
     font-weight: 300;
-    letter-spacing: .03em;
+    letter-spacing: .04em;
   }
 
   /* ---- STATUS PILL ---- */
   .status-pill {
     display: inline-flex;
     align-items: center;
-    gap: .45rem;
-    padding: .4rem 1rem;
+    gap: .4rem;
+    padding: .35rem .9rem;
     border-radius: 100px;
-    font-size: .75rem;
+    font-size: .7rem;
     font-weight: 500;
-    letter-spacing: .06em;
+    letter-spacing: .08em;
     text-transform: uppercase;
     transition: background var(--transition), color var(--transition);
   }
   .status-pill .dot {
-    width: 7px; height: 7px;
+    width: 6px; height: 6px;
     border-radius: 50%;
     transition: background var(--transition), box-shadow var(--transition);
   }
 
   .status-pill[data-status="out"] {
-    background: var(--accent-out-dim);
-    color: var(--accent-out);
+    background: var(--neutral-dim);
+    color: var(--neutral);
   }
   .status-pill[data-status="out"] .dot {
-    background: var(--accent-out);
+    background: var(--neutral);
   }
   .status-pill[data-status="in"] {
-    background: var(--accent-in-dim);
-    color: var(--accent-in);
+    background: var(--accent-dim);
+    color: var(--accent);
   }
   .status-pill[data-status="in"] .dot {
-    background: var(--accent-in);
-    box-shadow: 0 0 8px rgba(52,211,153,.5);
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-glow);
     animation: pulse 2s ease-in-out infinite;
   }
   @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 6px rgba(52,211,153,.4); }
-    50%      { box-shadow: 0 0 14px rgba(52,211,153,.7); }
+    0%, 100% { box-shadow: 0 0 6px rgba(235,32,78,.2); }
+    50%      { box-shadow: 0 0 16px rgba(235,32,78,.5); }
   }
 
-  /* ---- ELAPSED ---- */
-  .elapsed-section {
+  /* ---- SHIFT TRACKER ---- */
+  .shift-tracker {
     width: 100%;
     text-align: center;
     max-height: 0;
     overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
     opacity: 0;
-    transition: opacity var(--transition), max-height var(--transition);
+    transition: opacity var(--transition), max-height .4s cubic-bezier(.4, 0, .2, 1);
   }
-  .elapsed-section.visible { opacity: 1; max-height: 48px; }
-  .elapsed-label {
-    font-size: .68rem;
+  .shift-tracker.visible {
+    opacity: 1;
+    max-height: 60px;
+  }
+  .shift-label {
+    font-size: .6rem;
     text-transform: uppercase;
-    letter-spacing: .12em;
+    letter-spacing: .14em;
     color: var(--text-secondary);
-    margin-bottom: .3rem;
+    margin-bottom: .25rem;
   }
-  .elapsed-time {
+  .shift-time {
     font-family: 'JetBrains Mono', monospace;
-    font-size: 1.15rem;
+    font-size: 1.35rem;
     font-weight: 400;
-    color: var(--text-primary);
+    color: var(--accent);
+    letter-spacing: .02em;
   }
 
   /* ---- BUTTON ---- */
   .btn-wrap { width: 100%; }
   .clock-btn {
     width: 100%;
-    padding: .7rem;
+    padding: .75rem;
     border: none;
-    border-radius: 10px;
+    border-radius: 12px;
     font-family: 'DM Sans', sans-serif;
     font-size: .82rem;
-    font-weight: 700;
-    letter-spacing: .04em;
+    font-weight: 600;
+    letter-spacing: .06em;
     text-transform: uppercase;
     cursor: pointer;
     position: relative;
     overflow: hidden;
     transition: background var(--transition), color var(--transition), transform .15s ease, box-shadow var(--transition);
   }
-  .clock-btn:active { transform: scale(.975); }
+  .clock-btn:active { transform: scale(.97); }
 
   .clock-btn[data-action="in"] {
-    background: var(--accent-in);
-    color: #052e1b;
-    box-shadow: 0 4px 24px rgba(52,211,153,.25);
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 4px 28px rgba(235,32,78,.3), inset 0 1px 0 rgba(255,255,255,.15);
   }
   .clock-btn[data-action="in"]:hover {
-    box-shadow: 0 6px 32px rgba(52,211,153,.35);
+    box-shadow: 0 8px 36px rgba(235,32,78,.4), inset 0 1px 0 rgba(255,255,255,.15);
   }
   .clock-btn[data-action="out"] {
-    background: var(--accent-out);
-    color: #3b0a0a;
-    box-shadow: 0 4px 24px rgba(248,113,113,.2);
+    background: rgba(255, 255, 255, .08);
+    color: var(--text-primary);
+    border: 1px solid rgba(255, 255, 255, .10);
+    box-shadow: none;
   }
   .clock-btn[data-action="out"]:hover {
-    box-shadow: 0 6px 32px rgba(248,113,113,.3);
+    background: rgba(255, 255, 255, .12);
+    border-color: rgba(255, 255, 255, .16);
   }
 
   /* ripple */
   .clock-btn .ripple {
     position: absolute;
     border-radius: 50%;
-    background: rgba(255,255,255,.3);
+    background: rgba(255,255,255,.15);
     transform: scale(0);
     animation: rippleAnim .55s ease-out forwards;
     pointer-events: none;
@@ -225,68 +235,10 @@
     to { transform: scale(4); opacity: 0; }
   }
 
-  /* ---- LOG ---- */
-  .log-section {
-    width: 100%;
-    border-top: 1px solid var(--card-border);
-    padding-top: .75rem;
-  }
-  .log-title {
-    font-size: .65rem;
-    text-transform: uppercase;
-    letter-spacing: .12em;
-    color: var(--text-secondary);
-    margin-bottom: .45rem;
-  }
-  .log-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: .3rem;
-    max-height: 100px;
-    overflow-y: auto;
-  }
-  .log-list::-webkit-scrollbar { width: 3px; }
-  .log-list::-webkit-scrollbar-thumb { background: var(--card-border); border-radius: 3px; }
-  .log-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: .72rem;
-    padding: .25rem .45rem;
-    border-radius: 8px;
-    background: rgba(255,255,255,.02);
-    animation: slideIn .3s ease both;
-  }
-  @keyframes slideIn {
-    from { opacity: 0; transform: translateX(-8px); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
-  .log-item .tag {
-    font-size: .65rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: .06em;
-    padding: .15rem .5rem;
-    border-radius: 6px;
-  }
-  .log-item .tag.in  { background: var(--accent-in-dim); color: var(--accent-in); }
-  .log-item .tag.out { background: var(--accent-out-dim); color: var(--accent-out); }
-  .log-item .time-stamp {
-    color: var(--text-secondary);
-    font-family: 'JetBrains Mono', monospace;
-    font-size: .72rem;
-  }
-  .log-empty {
-    color: var(--text-secondary);
-    font-size: .75rem;
-    font-style: italic;
-  }
-
-  /* ---- LOADING SPINNER (for API calls) ---- */
+  /* ---- LOADING SPINNER ---- */
   .spinner {
     display: none;
-    width: 18px; height: 18px;
+    width: 16px; height: 16px;
     border: 2px solid rgba(255,255,255,.2);
     border-top-color: #fff;
     border-radius: 50%;
@@ -299,26 +251,21 @@
 
   /* ---- RESPONSIVE ---- */
   @media (max-width: 400px) {
-    .card { padding: 1rem 1.15rem; gap: .7rem; border-radius: 14px; }
-    .clock { font-size: 1.9rem; }
-    .clock .seconds { font-size: .75rem; }
-    .date-line { font-size: .7rem; }
-    .status-pill { font-size: .68rem; padding: .3rem .75rem; }
-    .clock-btn { padding: .6rem; font-size: .78rem; }
-    .log-list { max-height: 80px; }
+    .card { padding: 1.15rem 1.1rem; gap: .75rem; border-radius: 16px; }
+    .clock { font-size: 2rem; }
+    .clock .seconds { font-size: .72rem; }
+    .date-line { font-size: .66rem; }
+    .status-pill { font-size: .65rem; padding: .3rem .7rem; }
+    .clock-btn { padding: .65rem; font-size: .78rem; }
+    .shift-time { font-size: 1.1rem; }
   }
 </style>
 </head>
 <body>
 
 <div class="card">
-  <!-- Header -->
-  <div class="header">
-    <h1>Time Tracker</h1>
-  </div>
-
   <!-- Live Clock -->
-  <div>
+  <div class="clock-wrap">
     <div class="clock" id="liveClock">--:--<span class="seconds">--</span></div>
     <div class="date-line" id="dateLine"></div>
   </div>
@@ -329,10 +276,10 @@
     <span id="statusText">Clocked Out</span>
   </div>
 
-  <!-- Elapsed Timer -->
-  <div class="elapsed-section" id="elapsedSection">
-    <div class="elapsed-label">Shift Duration</div>
-    <div class="elapsed-time" id="elapsedTime">00:00:00</div>
+  <!-- Shift Duration Tracker -->
+  <div class="shift-tracker" id="shiftTracker">
+    <div class="shift-label">Shift Duration</div>
+    <div class="shift-time" id="shiftTime">00:00:00</div>
   </div>
 
   <!-- Action Button -->
@@ -342,14 +289,6 @@
       <span class="spinner"></span>
     </button>
   </div>
-
-  <!-- Session Log -->
-  <div class="log-section">
-    <div class="log-title">Today's Log</div>
-    <ul class="log-list" id="logList">
-      <li class="log-empty">No entries yet</li>
-    </ul>
-  </div>
 </div>
 
 <script>
@@ -357,9 +296,8 @@
   //  STATE
   // ===========================
   let isClockedIn = false;
-  let clockInTime  = null;
-  let elapsedInterval = null;
-  const logEntries = [];
+  let clockInTime = null;
+  let shiftInterval = null;
 
   // ===========================
   //  DOM REFS
@@ -368,10 +306,9 @@
   const dateLine       = document.getElementById('dateLine');
   const statusPill     = document.getElementById('statusPill');
   const statusText     = document.getElementById('statusText');
-  const elapsedSection = document.getElementById('elapsedSection');
-  const elapsedTime    = document.getElementById('elapsedTime');
+  const shiftTracker   = document.getElementById('shiftTracker');
+  const shiftTime      = document.getElementById('shiftTime');
   const clockBtn       = document.getElementById('clockBtn');
-  const logList        = document.getElementById('logList');
 
   // ===========================
   //  LIVE CLOCK
@@ -390,18 +327,6 @@
   updateClock();
 
   // ===========================
-  //  ELAPSED TIMER
-  // ===========================
-  function updateElapsed() {
-    if (!clockInTime) return;
-    const diff = Date.now() - clockInTime;
-    const hrs  = Math.floor(diff / 3600000).toString().padStart(2, '0');
-    const mins = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
-    const secs = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
-    elapsedTime.textContent = `${hrs}:${mins}:${secs}`;
-  }
-
-  // ===========================
   //  RIPPLE EFFECT
   // ===========================
   function createRipple(e) {
@@ -418,24 +343,65 @@
   }
 
   // ===========================
-  //  ADD LOG ENTRY
+  //  SHIFT ELAPSED TIMER
   // ===========================
-  function addLogEntry(type) {
-    const now  = new Date();
-    const time = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-
-    // clear "no entries" placeholder
-    const empty = logList.querySelector('.log-empty');
-    if (empty) empty.remove();
-
-    const li = document.createElement('li');
-    li.className = 'log-item';
-    li.innerHTML = `
-      <span class="tag ${type}">${type === 'in' ? 'In' : 'Out'}</span>
-      <span class="time-stamp">${time}</span>
-    `;
-    logList.prepend(li);
+  function updateShiftTime() {
+    if (!clockInTime) return;
+    const diff = Date.now() - clockInTime;
+    const hrs  = Math.floor(diff / 3600000).toString().padStart(2, '0');
+    const mins = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+    const secs = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+    shiftTime.textContent = `${hrs}:${mins}:${secs}`;
   }
+
+  // ===========================
+  //  PAYCOM PUNCH IMPORT API HOOKS
+  //  -------------------------------------------------------
+  //  These hooks push clock-in/out punches to Paycom's
+  //  Punch Import API (POST api/v1/punchimport).
+  //
+  //  Think of this as the "payroll wire" — every time
+  //  the employee taps the button, a punch event gets
+  //  sent to Paycom's timecard in real time.
+  //
+  //  Required: employee identifier (eebadge, eecode, or
+  //  clocksequencenumber) + punchtime in UNIX format.
+  // ===========================
+
+  /**
+   * Push a punch event to Paycom's Punch Import API.
+   * @param {string} punchType - 'in' or 'out'
+   */
+  async function paycomPunchImport(punchType /*, employeeId */) {
+    // --- REAL IMPLEMENTATION ---
+    // const PAYCOM_BASE = 'https://<your-instance>.paycom.com';
+    // const API_SID     = '<your-api-sid>';
+    // const API_TOKEN   = '<your-api-token>';
+    //
+    // const punchtime = Math.floor(Date.now() / 1000); // UNIX timestamp
+    //
+    // await fetch(`${PAYCOM_BASE}/api/v1/punchimport`, {
+    //   method: 'POST',
+    //   headers: {
+    //     'APISID': API_SID,
+    //     'APIToken': API_TOKEN,
+    //     'Content-Type': 'application/json'
+    //   },
+    //   body: JSON.stringify({
+    //     eebadge: employeeId,       // or eecode / clocksequencenumber
+    //     punchtime: punchtime,
+    //     punchtype: punchType,       // 'in' or 'out'
+    //     // timezone: 'America/Chicago',
+    //     // deptcode: '<optional-dept>',
+    //     // punchdesc: 'Staffbase widget punch'
+    //   })
+    // });
+    //
+    // Response: { punchId: '...', punchBody: { ... } }
+
+    return; // no-op until wired up
+  }
+
 
   // ===========================
   //  STAFFBASE API HOOKS
@@ -511,32 +477,34 @@
       if (!isClockedIn) {
         // --- CLOCK IN ---
         await staffbaseClockIn();
-        isClockedIn  = true;
-        clockInTime  = Date.now();
-        elapsedInterval = setInterval(updateElapsed, 1000);
-        updateElapsed();
+        await paycomPunchImport('in');
+
+        isClockedIn = true;
+        clockInTime = Date.now();
+        shiftInterval = setInterval(updateShiftTime, 1000);
+        updateShiftTime();
 
         statusPill.dataset.status = 'in';
         statusText.textContent    = 'Clocked In';
         clockBtn.dataset.action   = 'out';
         clockBtn.querySelector('.btn-label').textContent = 'Clock Out';
-        elapsedSection.classList.add('visible');
+        shiftTracker.classList.add('visible');
         document.body.className = 'clocked-in';
-        addLogEntry('in');
 
       } else {
         // --- CLOCK OUT ---
         await staffbaseClockOut();
+        await paycomPunchImport('out');
+
         isClockedIn = false;
-        clearInterval(elapsedInterval);
+        clearInterval(shiftInterval);
 
         statusPill.dataset.status = 'out';
         statusText.textContent    = 'Clocked Out';
         clockBtn.dataset.action   = 'in';
         clockBtn.querySelector('.btn-label').textContent = 'Clock In';
-        elapsedSection.classList.remove('visible');
+        shiftTracker.classList.remove('visible');
         document.body.className = 'clocked-out';
-        addLogEntry('out');
 
         clockInTime = null;
       }
